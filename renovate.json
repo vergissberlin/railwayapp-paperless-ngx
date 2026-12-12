@@ -1,0 +1,29 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Docker images pinned in the Railway template config",
+      "managerFilePatterns": [
+        "/^template\\/serialized-config\\.json$/"
+      ],
+      "matchStrings": [
+        "\"image\":\\s*\"(?<depName>[^:\"]+):(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchPackageNames": [
+        "ghcr.io/railwayapp-templates/postgres-ssl"
+      ],
+      "versioning": "loose",
+      "enabled": false,
+      "description": "Postgres major is pinned on purpose (:18). Upgrade deliberately, volumes are not compatible across majors."
+    }
+  ]
+}

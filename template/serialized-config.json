@@ -1,0 +1,310 @@
+{
+  "buckets": {},
+  "services": {
+    "0871c876-9774-42f8-9497-a3433c399d26": {
+      "icon": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/paperless-ngx.svg",
+      "name": "Paperless",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/accounts/login/",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "healthcheckTimeout": 300
+      },
+      "source": {
+        "image": "ghcr.io/paperless-ngx/paperless-ngx:3.6.0"
+      },
+      "variables": {
+        "PORT": {
+          "isOptional": false,
+          "description": "Port the service listens on. Do not change.",
+          "defaultValue": "8000"
+        },
+        "PAPERLESS_URL": {
+          "isOptional": false,
+          "description": "Public URL of Paperless (sets ALLOWED_HOSTS, CORS and CSRF origins). Set your custom domain here if you add one.",
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}"
+        },
+        "PAPERLESS_SECRET_KEY": {
+          "isOptional": false,
+          "description": "Generated Django secret key (required since Paperless v3). Keep it stable, changing it logs everyone out.",
+          "defaultValue": "${{ secret(64) }}"
+        },
+        "PAPERLESS_ADMIN_USER": {
+          "isOptional": false,
+          "description": "Username of the admin user created on first start.",
+          "defaultValue": "admin"
+        },
+        "PAPERLESS_ADMIN_PASSWORD": {
+          "isOptional": false,
+          "description": "Generated admin password. Only used to create the admin on first start; change it in the UI afterwards.",
+          "defaultValue": "${{ secret(24) }}"
+        },
+        "PAPERLESS_DBENGINE": {
+          "isOptional": false,
+          "description": "Database engine (postgresql).",
+          "defaultValue": "postgresql"
+        },
+        "PAPERLESS_DBHOST": {
+          "isOptional": false,
+          "description": "Postgres host (private network).",
+          "defaultValue": "${{Postgres.RAILWAY_PRIVATE_DOMAIN}}"
+        },
+        "PAPERLESS_DBPORT": {
+          "isOptional": false,
+          "description": "Postgres port.",
+          "defaultValue": "5432"
+        },
+        "PAPERLESS_DBNAME": {
+          "isOptional": false,
+          "description": "Postgres database name.",
+          "defaultValue": "${{Postgres.POSTGRES_DB}}"
+        },
+        "PAPERLESS_DBUSER": {
+          "isOptional": false,
+          "description": "Postgres user.",
+          "defaultValue": "${{Postgres.POSTGRES_USER}}"
+        },
+        "PAPERLESS_DBPASS": {
+          "isOptional": false,
+          "description": "Postgres password.",
+          "defaultValue": "${{Postgres.POSTGRES_PASSWORD}}"
+        },
+        "PAPERLESS_REDIS": {
+          "isOptional": false,
+          "description": "Valkey broker URL (private network, password protected).",
+          "defaultValue": "redis://:${{Valkey.VALKEY_PASSWORD}}@${{Valkey.RAILWAY_PRIVATE_DOMAIN}}:6379"
+        },
+        "PAPERLESS_TIKA_ENABLED": {
+          "isOptional": false,
+          "description": "Enable Tika + Gotenberg for Office documents, emails and similar formats.",
+          "defaultValue": "true"
+        },
+        "PAPERLESS_TIKA_ENDPOINT": {
+          "isOptional": false,
+          "description": "Apache Tika server (private network).",
+          "defaultValue": "http://${{Tika.RAILWAY_PRIVATE_DOMAIN}}:9998"
+        },
+        "PAPERLESS_TIKA_GOTENBERG_ENDPOINT": {
+          "isOptional": false,
+          "description": "Gotenberg server (private network).",
+          "defaultValue": "http://${{Gotenberg.RAILWAY_PRIVATE_DOMAIN}}:3000"
+        },
+        "PAPERLESS_DATA_DIR": {
+          "isOptional": false,
+          "description": "Index, classifier and settings. Lives on the single Paperless volume.",
+          "defaultValue": "/usr/src/paperless/storage/data"
+        },
+        "PAPERLESS_MEDIA_ROOT": {
+          "isOptional": false,
+          "description": "Original documents, archive PDFs and thumbnails. Lives on the single Paperless volume.",
+          "defaultValue": "/usr/src/paperless/storage/media"
+        },
+        "PAPERLESS_CONSUMPTION_DIR": {
+          "isOptional": false,
+          "description": "Consume folder. Lives on the single Paperless volume.",
+          "defaultValue": "/usr/src/paperless/storage/consume"
+        },
+        "PAPERLESS_OCR_LANGUAGE": {
+          "isOptional": true,
+          "description": "OCR language(s), e.g. eng or deu+eng. Extra languages also need PAPERLESS_OCR_LANGUAGES.",
+          "defaultValue": "eng"
+        },
+        "PAPERLESS_TIME_ZONE": {
+          "isOptional": true,
+          "description": "Time zone, e.g. Europe/Berlin.",
+          "defaultValue": "UTC"
+        },
+        "PAPERLESS_TASK_WORKERS": {
+          "isOptional": true,
+          "description": "Parallel consume workers (1 keeps memory low).",
+          "defaultValue": "1"
+        },
+        "PAPERLESS_THREADS_PER_WORKER": {
+          "isOptional": true,
+          "description": "Threads per consume worker.",
+          "defaultValue": "2"
+        },
+        "PAPERLESS_WEBSERVER_WORKERS": {
+          "isOptional": true,
+          "description": "Web server workers (1 keeps memory low).",
+          "defaultValue": "1"
+        },
+        "PAPERLESS_ALLOWED_HOSTS": {
+          "isOptional": false,
+          "description": "Extra allowed hosts. healthcheck.railway.app is required for the Railway healthcheck.",
+          "defaultValue": "healthcheck.railway.app"
+        },
+        "PAPERLESS_COOKIE_SECURE": {
+          "isOptional": false,
+          "description": "Mark session and CSRF cookies Secure (Railway serves HTTPS).",
+          "defaultValue": "true"
+        },
+        "PAPERLESS_PROXY_SSL_HEADER": {
+          "isOptional": false,
+          "description": "Trust the X-Forwarded-Proto header set by the Railway proxy.",
+          "defaultValue": "[\"HTTP_X_FORWARDED_PROTO\", \"https\"]"
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8000": {
+            "port": 8000
+          }
+        }
+      },
+      "volumeMounts": {
+        "0871c876-9774-42f8-9497-a3433c399d26": {
+          "mountPath": "/usr/src/paperless/storage"
+        }
+      },
+      "build": {}
+    },
+    "09f04125-5f65-4933-8a4e-7b63d9aee75a": {
+      "icon": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/apache-tika.svg",
+      "name": "Tika",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/version",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "healthcheckTimeout": 300
+      },
+      "source": {
+        "image": "apache/tika:3.4.0.0"
+      },
+      "variables": {
+        "PORT": {
+          "isOptional": false,
+          "description": "Port the service listens on. Do not change.",
+          "defaultValue": "9998"
+        }
+      },
+      "build": {}
+    },
+    "4bd2b808-18ff-4808-a624-f992bf6703f0": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "name": "Postgres",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18"
+      },
+      "variables": {
+        "PGDATA": {
+          "isOptional": false,
+          "description": "Location where the database will be initialized",
+          "defaultValue": "/var/lib/postgresql/data/pgdata"
+        },
+        "PGHOST": {
+          "isOptional": false,
+          "description": "Railway private domain name.",
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}"
+        },
+        "PGPORT": {
+          "isOptional": false,
+          "description": "Port to connect to Postgres.",
+          "defaultValue": "5432"
+        },
+        "PGUSER": {
+          "isOptional": false,
+          "description": "Required variable for the Data panel",
+          "defaultValue": "${{POSTGRES_USER}}"
+        },
+        "PGDATABASE": {
+          "isOptional": false,
+          "description": "Required variable for the Data panel",
+          "defaultValue": "${{POSTGRES_DB}}"
+        },
+        "PGPASSWORD": {
+          "isOptional": false,
+          "description": "Required variable for the Data panel",
+          "defaultValue": "${{POSTGRES_PASSWORD}}"
+        },
+        "POSTGRES_DB": {
+          "isOptional": false,
+          "description": "Database created on first start (used by Paperless).",
+          "defaultValue": "paperless"
+        },
+        "POSTGRES_USER": {
+          "isOptional": false,
+          "description": "Database user (used by Paperless).",
+          "defaultValue": "paperless"
+        },
+        "POSTGRES_PASSWORD": {
+          "isOptional": false,
+          "description": "Generated database password.",
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}"
+        },
+        "DATABASE_URL": {
+          "isOptional": true,
+          "description": "Private URL to connect to the Postgres database.",
+          "defaultValue": "postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{PGDATABASE}}"
+        },
+        "SSL_CERT_DAYS": {
+          "isOptional": true,
+          "description": "SSL certificate expiry in days.",
+          "defaultValue": "820"
+        }
+      },
+      "volumeMounts": {
+        "4bd2b808-18ff-4808-a624-f992bf6703f0": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "build": {}
+    },
+    "7528dee7-0160-4b37-b65a-956ecbbab35d": {
+      "icon": "https://devicons.railway.app/i/redis.svg",
+      "name": "Valkey",
+      "deploy": {
+        "startCommand": "sh -c 'exec valkey-server --requirepass \"$VALKEY_PASSWORD\" --save \"\" --appendonly no'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "valkey/valkey:9.2.2-alpine"
+      },
+      "variables": {
+        "VALKEY_PASSWORD": {
+          "isOptional": false,
+          "description": "Generated broker password (Valkey requirepass).",
+          "defaultValue": "${{ secret(32) }}"
+        },
+        "REDIS_URL": {
+          "isOptional": true,
+          "description": "Private URL of the Valkey broker.",
+          "defaultValue": "redis://:${{VALKEY_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:6379"
+        }
+      },
+      "build": {}
+    },
+    "da69e2af-1000-4f8e-b7e1-95897a9c1531": {
+      "icon": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/svg/gotenberg.svg",
+      "name": "Gotenberg",
+      "deploy": {
+        "startCommand": "/usr/bin/tini -- gotenberg --chromium-disable-javascript=true \"--chromium-allow-list=^file:///tmp/.*\"",
+        "healthcheckPath": "/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "healthcheckTimeout": 300
+      },
+      "source": {
+        "image": "gotenberg/gotenberg:8.40.0"
+      },
+      "variables": {
+        "PORT": {
+          "isOptional": false,
+          "description": "Port the service listens on. Do not change.",
+          "defaultValue": "3000"
+        }
+      },
+      "build": {}
+    }
+  }
+}

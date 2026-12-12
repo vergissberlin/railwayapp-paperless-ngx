@@ -1,0 +1,51 @@
+# Local development stack that mirrors the Railway template.
+# Usage: cp .env.example .env && docker compose up -d  ->  http://localhost:8000
+services:
+  postgres:
+    # renovate: datasource=docker depName=ghcr.io/railwayapp-templates/postgres-ssl
+    image: ghcr.io/railwayapp-templates/postgres-ssl:18
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  valkey:
+    image: valkey/valkey:9.2.2-alpine
+    command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD}", "--save", "", "--appendonly", "no"]
+  gotenberg:
+    image: gotenberg/gotenberg:8.40.0
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=^file:///tmp/.*
+  tika:
+    image: apache/tika:3.4.0.0
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.0
+    depends_on: [postgres, valkey, gotenberg, tika]
+    ports:
+      - "8000:8000"
+    volumes:
+      - storage:/usr/src/paperless/storage
+    environment:
+      PAPERLESS_URL: http://localhost:8000
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
+      PAPERLESS_ADMIN_USER: ${PAPERLESS_ADMIN_USER}
+      PAPERLESS_ADMIN_PASSWORD: ${PAPERLESS_ADMIN_PASSWORD}
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: postgres
+      PAPERLESS_DBNAME: paperless
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_DBPASS: ${POSTGRES_PASSWORD}
+      PAPERLESS_REDIS: redis://:${VALKEY_PASSWORD}@valkey:6379
+      PAPERLESS_TIKA_ENABLED: "true"
+      PAPERLESS_TIKA_ENDPOINT: http://tika:9998
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
+      PAPERLESS_DATA_DIR: /usr/src/paperless/storage/data
+      PAPERLESS_MEDIA_ROOT: /usr/src/paperless/storage/media
+      PAPERLESS_CONSUMPTION_DIR: /usr/src/paperless/storage/consume
+volumes:
+  pgdata:
+  storage:

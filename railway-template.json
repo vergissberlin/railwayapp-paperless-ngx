@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/vergissberlin/railway/main/docs/railway-template.schema.json",
+  "schemaVersion": 1,
+  "project": "railwayapp-paperless-ngx",
+  "repo": "vergissberlin/railwayapp-paperless-ngx",
+  "displayName": "Paperless-ngx",
+  "publishedCode": "0A3oNx",
+  "image": "https://raw.githubusercontent.com/vergissberlin/railwayapp-paperless-ngx/main/template-header.svg",
+  "description": "Paperless-ngx document management with Postgres 18, Valkey, Gotenberg and Tika on Railway.",
+  "workspaceAutomation": false
+}
