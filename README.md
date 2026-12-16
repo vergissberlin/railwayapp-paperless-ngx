@@ -4,7 +4,7 @@
 
 Deploy [Paperless-ngx](https://docs.paperless-ngx.com/) on Railway, done properly: Postgres 18, Valkey (no Bitnami), Gotenberg and Tika, all with pinned image versions, generated secrets and one persistent volume.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/0A3oNx?referralCode=2_sIT9&utm_medium=integration&utm_source=template&utm_campaign=generic)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/7ZMCGD?referralCode=2_sIT9&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
 ## ✨ Features
 
