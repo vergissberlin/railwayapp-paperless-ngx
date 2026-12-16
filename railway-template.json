@@ -4,8 +4,14 @@
   "project": "railwayapp-paperless-ngx",
   "repo": "vergissberlin/railwayapp-paperless-ngx",
   "displayName": "Paperless-ngx",
-  "publishedCode": "0A3oNx",
-  "image": "https://raw.githubusercontent.com/vergissberlin/railwayapp-paperless-ngx/main/template-header.svg",
-  "description": "Paperless-ngx document management with Postgres 18, Valkey, Gotenberg and Tika on Railway.",
-  "workspaceAutomation": false
+  "publishedCode": "paperless-ngx-7",
+  "image": "https://raw.githubusercontent.com/vergissberlin/railwayapp-paperless-ngx/main/logo-paperless-ngx.svg",
+  "description": "Paperless-ngx with Postgres 18, Valkey, Gotenberg, Tika and OCR",
+  "workspaceAutomation": false,
+  "logoFile": "logo-paperless-ngx.svg",
+  "badge": {
+    "label": "Paperless-ngx",
+    "color": "17541F",
+    "logo": "paperlessngx"
+  }
 }

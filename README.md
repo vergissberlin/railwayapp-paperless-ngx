@@ -1,42 +1,65 @@
-# Paperless-ngx for railway.app
+# Paperless-ngx for Railway
 
 ![Template Header](./template-header.svg)
 
-Deploy [Paperless-ngx](https://docs.paperless-ngx.com/) on Railway, done properly: Postgres 18, Valkey (no Bitnami), Gotenberg and Tika, all with pinned image versions, generated secrets and one persistent volume.
+Deploy [Paperless-ngx](https://docs.paperless-ngx.com/) on Railway, done properly: **Postgres 18**, **Valkey** (no Bitnami), **Gotenberg** and **Apache Tika**, with pinned versions, generated credentials and OCR.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/7ZMCGD?referralCode=2_sIT9&utm_medium=integration&utm_source=template&utm_campaign=generic)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/paperless-ngx-7?referralCode=2_sIT9&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
-## ✨ Features
+# Deploy and Host Paperless-ngx
 
-* Paperless-ngx `3.6.0` with PostgreSQL 18 (`postgres-ssl:18`), explicit `PAPERLESS_DBENGINE=postgresql`
-* Valkey `9.2.2` as broker, password protected, no Bitnami image
-* Gotenberg `8.40.0` and Apache Tika `3.4.0.0` for Office documents, emails and more (DOCX, XLSX, PPTX, ODT, EML, ...)
-* Admin user, admin password, Django secret key and database/broker passwords are generated on deploy
-* `PAPERLESS_URL` is set to the Railway public domain, so CSRF, CORS and allowed hosts work out of the box
-* One persistent volume for data, media and consume, plus Postgres on its own volume
-* All images pinned, Renovate keeps them current, Release-Please tags template releases
-* Lean defaults: 1 web worker, 1 task worker, services talk over the private network only
+Five services, wired together over Railway's private network: Paperless-ngx (web UI, consumer, OCR), Postgres 18, password-protected Valkey, and Gotenberg plus Tika for Office documents and emails.
+
+## About Hosting Paperless-ngx
+
+Each component runs as its own service with health checks. Only Paperless has a public domain; Postgres, Valkey, Gotenberg and Tika stay private. Paperless keeps data, media and the consume folder on one persistent volume, and Postgres has its own volume. The admin user, admin password, secret key and database and broker passwords are generated on deploy.
+
+## Why Deploy Paperless-ngx on Railway
+
+* One click instead of wiring five services, volumes and secrets by hand
+* Postgres 18 and Valkey instead of SQLite and Bitnami images
+* Gotenberg and Tika included, so DOCX, XLSX, PPTX, ODT and EML files are converted and indexed
+* OCR with OCRmyPDF for scanned PDFs and images
+* `PAPERLESS_URL` set to the Railway domain, so login, CSRF and allowed hosts work immediately
+* Pinned versions, Renovate update PRs and Release-Please releases
+
+## Common Use Cases
+
+* Personal or family document archive for invoices, contracts and letters
+* Searchable archive for a small business or association
+* Scan-to-archive workflow with OCR and automatic tagging
+* Document backend for scripts and apps through the Paperless REST API
+
+## Dependencies for Paperless-ngx
+
+| Service | Source | Version | Volume | Public |
+| --- | --- | --- | --- | --- |
+| Paperless | `paperless/` (from `ghcr.io/paperless-ngx/paperless-ngx`) | 3.6.0 | `/usr/src/paperless/storage` | yes (port 8000) |
+| Postgres | `ghcr.io/railwayapp-templates/postgres-ssl:18` | 18 | `/var/lib/postgresql/data` | no |
+| Valkey | `valkey/` (from `valkey/valkey`) | 9.2.2-alpine | none (task queue only) | no |
+| Gotenberg | `gotenberg/` (from `gotenberg/gotenberg`) | 8.40.0 | none | no |
+| Tika | `tika/` (from `apache/tika`) | 3.4.0.0 | none | no |
+
+Paperless, Valkey, Gotenberg and Tika are built from this repository. Each folder contains a thin Dockerfile that pins the upstream image, so Renovate can update versions here.
+
+### Deployment Dependencies
+
+* [Paperless-ngx](https://docs.paperless-ngx.com/)
+* [PostgreSQL](https://www.postgresql.org/), [Valkey](https://valkey.io/)
+* [Gotenberg](https://gotenberg.dev/), [Apache Tika](https://tika.apache.org/)
 
 ## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
     Client(["🌐 Client"]) -->|HTTPS| Domain["Railway Public Domain"]
-    Domain -->|"8000"| App["Paperless\nghcr.io/paperless-ngx/paperless-ngx"]
+    Domain -->|"8000"| App["Paperless-ngx"]
     App --> Volume[("Volume /usr/src/paperless/storage\ndata · media · consume")]
-    App -->|"5432"| DB[("Postgres 18\npostgres-ssl:18")]
+    App -->|"5432"| DB[("Postgres 18")]
     App -->|"6379"| Broker[("Valkey 9")]
     App -->|"9998"| Tika["Apache Tika"]
     App -->|"3000"| Gotenberg["Gotenberg"]
 ```
-
-| Service | Image (pinned) | Volume | Public |
-|---|---|---|---|
-| Paperless | `ghcr.io/paperless-ngx/paperless-ngx:3.6.0` | `/usr/src/paperless/storage` | yes (port 8000) |
-| Postgres | `ghcr.io/railwayapp-templates/postgres-ssl:18` | `/var/lib/postgresql/data` | no |
-| Valkey | `valkey/valkey:9.2.2-alpine` | none (task queue only) | no |
-| Gotenberg | `gotenberg/gotenberg:8.40.0` | none | no |
-| Tika | `apache/tika:3.4.0.0` | none | no |
 
 Railway allows one volume per service. Paperless therefore keeps everything below a single mount:
 
@@ -53,7 +76,7 @@ PAPERLESS_CONSUMPTION_DIR=/usr/src/paperless/storage/consume
 3. Open the public domain of the **Paperless** service.
 4. Log in with user `admin` and the password from the `PAPERLESS_ADMIN_PASSWORD` variable of the Paperless service. Change it in the UI afterwards.
 
-### Variables you may want to change
+## ⚙️ Variables
 
 ```bash
 PAPERLESS_OCR_LANGUAGE=eng          # e.g. deu+eng (extra languages also need PAPERLESS_OCR_LANGUAGES)
@@ -69,46 +92,21 @@ PAPERLESS_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}   # set your custom domain here
 
 * Upload documents in the web UI, via the API (`/api/documents/post_document/`) or the mobile apps.
 * Office documents and emails are converted through Tika and Gotenberg automatically.
-* The consume folder lives on the volume (`/usr/src/paperless/storage/consume`). Railway has no file share, so the web upload and the API are the practical ways in.
-* Back up with `document_exporter` (Railway shell) or snapshot the volumes in the Railway dashboard.
 
-## 📊 Resources
+## 📏 Resources
 
-Measured in a test project (idle, after processing a PDF and a DOCX):
-
-| Service | RAM | CPU |
-|---|---|---|
-| Paperless | ~0.7 GB | ~0 (peaks of 0.5 vCPU while OCR runs) |
-| Tika | ~0.25 GB | ~0 |
-| Postgres | ~0.13 GB | ~0 |
-| Valkey / Gotenberg | < 0.05 GB idle (Gotenberg grows while converting) | ~0 |
-| **Total** | **~1.1 GB** | |
-
-Storage: about 0.25 GB at start, growing with your documents. Plan for roughly 12–15 USD per month on Railway for one idle instance.
+About 1.1 GB RAM in total at idle (Paperless ~0.7 GB, Tika ~0.25 GB, Postgres ~0.13 GB), near-zero CPU.
 
 ## 🔄 Upgrading
 
-* Image versions are pinned. Renovate opens pull requests for new versions.
-* Paperless: read the [release notes](https://github.com/paperless-ngx/paperless-ngx/releases) and bump the image tag of the Paperless service.
-* Postgres is pinned to major `18`. Major upgrades need a dump and restore, they are not done automatically.
+* Image versions are pinned in the service folders. Renovate opens pull requests for new versions.
+* Paperless: read the [release notes](https://github.com/paperless-ngx/paperless-ngx/releases) before a major upgrade.
+* Postgres is pinned to major `18`. Major upgrades need a dump and restore.
 * If Postgres restarts while Paperless is starting, simply redeploy Paperless.
 
 ## 🪲 Bug Reporting
 
-If you find a bug in the template for railway, you can [submit an issue](https://github.com/vergissberlin/railwayapp-paperless-ngx/issues/new) to the GitHub Repository. Even better you can submit a Pull Request with a fix.
-
-## 🐳  Local Development
-
-```bash
-cp .env.example .env
-docker compose up -d
-```
-
-Open http://localhost:8000 and log in with the admin credentials from `.env`.
-
-## 💬 Support
-
-Questions or feedback? Visit the [template forum on Railway Central Station](https://station.railway.com/templates).
+[Submit an issue](https://github.com/vergissberlin/railwayapp-paperless-ngx/issues/new) or a pull request.
 
 <!-- footer -->
 ---
