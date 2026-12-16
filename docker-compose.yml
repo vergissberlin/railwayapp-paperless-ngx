@@ -15,7 +15,7 @@ services:
     image: valkey/valkey:9.2.2-alpine
     command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD}", "--save", "", "--appendonly", "no"]
   gotenberg:
-    image: gotenberg/gotenberg:8.40.0
+    image: gotenberg/gotenberg:9.15.0
     command:
       - gotenberg
       - --chromium-disable-javascript=true
