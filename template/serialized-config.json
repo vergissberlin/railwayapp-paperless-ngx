@@ -12,7 +12,7 @@
         "healthcheckTimeout": 300
       },
       "source": {
-        "image": "ghcr.io/paperless-ngx/paperless-ngx:3.6.0"
+        "image": "ghcr.io/paperless-ngx/paperless-ngx:3.6.3"
       },
       "variables": {
         "PORT": {
