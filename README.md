@@ -1,10 +1,10 @@
 # Paperless-ngx for Railway
 
-![Template Header](./template-header.svg)
+![Template Header](https://raw.githubusercontent.com/vergissberlin/railwayapp-paperless-ngx/main/template-header.svg)
 
 Deploy [Paperless-ngx](https://docs.paperless-ngx.com/) on Railway, done properly: **Postgres 18**, **Valkey** (no Bitnami), **Gotenberg** and **Apache Tika**, with pinned versions, generated credentials and OCR.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/paperless-ngx-7?referralCode=2_sIT9&utm_medium=integration&utm_source=template&utm_campaign=generic)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/paperless-ngx-7?referralCode=2_sIT9)
 
 # Deploy and Host Paperless-ngx
 
