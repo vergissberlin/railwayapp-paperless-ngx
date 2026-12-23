@@ -23,7 +23,7 @@ services:
   tika:
     image: apache/tika:3.4.0.0
   paperless:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.0
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
     depends_on: [postgres, valkey, gotenberg, tika]
     ports:
       - "8000:8000"
