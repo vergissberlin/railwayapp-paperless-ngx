@@ -295,7 +295,7 @@
         "healthcheckTimeout": 300
       },
       "source": {
-        "image": "gotenberg/gotenberg:9.17.1"
+        "image": "gotenberg/gotenberg:9.19.1"
       },
       "variables": {
         "PORT": {
